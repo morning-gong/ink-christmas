@@ -1,15 +1,18 @@
 import { InkScene, type Form, type Quality } from '../three/scene'
-import { HandTracker, describeCameraError } from '../gesture/HandTracker'
+import type { HandTracker } from '../gesture/HandTracker'
 import { GestureMachine, poseLabel, type GestureAction } from '../gesture/stateMachine'
 import { drawHandOverlay, type HandObservation, type Landmark } from '../gesture/classify'
-import { POSTCARD_SCENE, composePostcard } from '../share/postcard'
 import {
   MODEL_DOWNLOAD_HINT,
   inAppBrowserName,
   shouldPreloadHandModel,
 } from './device'
 import { IDLE_DEMO_STEP_MS, demoStepAt, shouldStartDemo, type DemoStep } from './idle'
+import { WakeLockGuard } from './wakeLock'
 import type { UiState } from './types'
+
+type HandTrackerModule = typeof import('../gesture/HandTracker')
+type PostcardModule = typeof import('../share/postcard')
 
 export interface ExperienceOptions {
   host: HTMLElement
@@ -26,7 +29,10 @@ const QUALITY_ORDER: Quality[] = ['high', 'mid', 'low']
  */
 export class Experience {
   readonly scene: InkScene
-  readonly tracker: HandTracker
+  /** 手势模块按需动态加载：只有预取模型或开启摄像头时才创建 HandTracker */
+  private tracker: HandTracker | null = null
+  private trackerModule: HandTrackerModule | null = null
+  private trackerLoading: Promise<HandTracker> | null = null
   private readonly machine = new GestureMachine()
   private readonly video: HTMLVideoElement | null
   private readonly overlay: HTMLCanvasElement | null
@@ -54,7 +60,7 @@ export class Experience {
   /** 微信 / QQ 等内置浏览器：它们的 WebView 常常拿不到摄像头 */
   private readonly inAppBrowser: string | null
   /** 摄像头识别期间保持屏幕常亮，平板挂机演示不被锁屏 */
-  private wakeLock: WakeLockSentinel | null = null
+  private readonly wakeLock = new WakeLockGuard()
   private modelHintShown = false
   /** 手势模型是否已经载入：决定「首次识别要等模型」的提示是否还值得弹 */
   private modelReady = false
@@ -68,7 +74,6 @@ export class Experience {
     this.inAppBrowser = inAppBrowserName(navigator.userAgent)
 
     this.scene = new InkScene(options.host)
-    this.tracker = new HandTracker()
 
     const reducedMotion =
       typeof window.matchMedia === 'function' &&
@@ -88,7 +93,7 @@ export class Experience {
     }
     this.scene.onFatal = (message) => {
       this.cameraLive = false
-      this.tracker.stop()
+      this.tracker?.stop()
       this.releaseWakeLock()
       this.onPatch({
         ready: true,
@@ -100,17 +105,6 @@ export class Experience {
         gestureLabel: '待识别',
         holdProgress: 0,
       })
-    }
-
-    this.tracker.onFrame = (observation, raw) => this.handleHand(observation, raw)
-    this.tracker.onStatus = (text) => {
-      // 模型 / 摄像头加载进度展示在镜头卡上；失败时再额外 Toast 一次
-      this.onPatch({ cameraStatus: text })
-      if (text.includes('就绪')) {
-        this.modelReady = true
-        this.onPatch({ modelReady: true })
-      }
-      if (text.includes('失败')) this.showToast(text)
     }
 
     this.onPatch({
@@ -148,7 +142,13 @@ export class Experience {
         },
         navigator.maxTouchPoints,
       )
-      if (shouldPreload) void this.tracker.preload()
+      if (shouldPreload) {
+        void this.ensureTracker()
+          .then((tracker) => tracker.preload())
+          .catch(() => {
+            // 手势模块加载失败不阻塞页面，开摄像头时会再试并给出错误提示
+          })
+      }
     }, 3200)
 
     document.addEventListener('fullscreenchange', this.handleFullscreenChange)
@@ -163,6 +163,48 @@ export class Experience {
   }
 
   /* ------------------------------------------------------------- 手势 */
+
+  /**
+   * 动态加载手势模块并创建 HandTracker（只创建一次）。
+   * 回调在这里统一接线，创建时机从构造期推迟到首次真正需要时。
+   */
+  private async ensureTracker(): Promise<HandTracker> {
+    if (this.tracker) return this.tracker
+    if (this.trackerLoading) return this.trackerLoading
+
+    this.trackerLoading = (async () => {
+      const module = await import('../gesture/HandTracker')
+      this.trackerModule = module
+      const tracker = new module.HandTracker()
+      if (this.disposed) {
+        tracker.dispose()
+        throw new Error('组件已卸载')
+      }
+      tracker.onFrame = (observation, raw) => this.handleHand(observation, raw)
+      tracker.onStatus = (text) => {
+        // 模型 / 摄像头加载进度展示在镜头卡上；失败时再额外 Toast 一次
+        this.onPatch({ cameraStatus: text })
+        if (text.includes('就绪')) {
+          this.modelReady = true
+          this.onPatch({ modelReady: true })
+        }
+        if (text.includes('失败')) this.showToast(text)
+      }
+      this.tracker = tracker
+      return tracker
+    })()
+
+    try {
+      return await this.trackerLoading
+    } finally {
+      this.trackerLoading = null
+    }
+  }
+
+  /** 按需加载明信片模块：合成逻辑只在用户点「存卷」时才用得上 */
+  private async loadPostcardModule(): Promise<PostcardModule> {
+    return import('../share/postcard')
+  }
 
   private handleHand(observation: HandObservation | null, raw: Landmark[] | null): void {
     const now = performance.now()
@@ -256,7 +298,7 @@ export class Experience {
       if (this.cameraLive) void this.requestWakeLock()
     } else {
       // 切到后台时浏览器会自动释放 Wake Lock；这里同步清掉引用，回来再申请
-      this.wakeLock = null
+      this.wakeLock.forget()
     }
   }
 
@@ -385,7 +427,8 @@ export class Experience {
       this.showToast(MODEL_DOWNLOAD_HINT)
     }
     try {
-      await this.tracker.start(this.video)
+      const tracker = await this.ensureTracker()
+      await tracker.start(this.video)
       if (this.disposed) return
       this.cameraLive = true
       this.machine.reset()
@@ -403,14 +446,17 @@ export class Experience {
       if (this.debug) this.drawOverlay(null)
     } catch (error) {
       if (this.disposed) return
+      const describe = this.trackerModule?.describeCameraError
       const baseMessage = error instanceof Error && error.message === 'media-devices-unavailable'
         ? '当前浏览器未提供摄像头接口。请用 Safari 或 Chrome 打开，或先通过触屏游玩。'
-        : describeCameraError(error)
+        : describe
+          ? describe(error)
+          : `摄像头启动失败：${error instanceof Error ? error.message : '未知错误'}`
       const message = this.inAppBrowser
         ? `${this.inAppBrowser}内置浏览器通常无法调用摄像头。请点右上角「…」→ 在浏览器打开，或改用 Safari / Chrome。`
         : baseMessage
       this.cameraLive = false
-      this.tracker.stop()
+      this.tracker?.stop()
       this.releaseWakeLock()
       this.onPatch({
         camera: 'error',
@@ -428,7 +474,7 @@ export class Experience {
 
   private stopCamera(): void {
     this.cameraLive = false
-    this.tracker.stop()
+    this.tracker?.stop()
     this.releaseWakeLock()
     this.lastLandmarks = null
     if (this.overlay) {
@@ -447,32 +493,12 @@ export class Experience {
 
   /** 摄像头识别期间保持屏幕常亮；不支持或权限被拒时静默跳过 */
   private async requestWakeLock(): Promise<void> {
-    if (this.disposed || !this.cameraLive || document.visibilityState !== 'visible') return
-    if (this.wakeLock) return
-    const wakeLock = (navigator as Navigator & {
-      wakeLock?: { request(type: 'screen'): Promise<WakeLockSentinel> }
-    }).wakeLock
-    if (!wakeLock?.request) return
-    try {
-      const sentinel = await wakeLock.request('screen')
-      this.wakeLock = sentinel
-      sentinel.addEventListener('release', () => {
-        if (this.wakeLock === sentinel) this.wakeLock = null
-      })
-    } catch {
-      // 电量低、权限策略或浏览器不支持时静默退化为普通屏幕行为
-      this.wakeLock = null
-    }
+    if (this.disposed || !this.cameraLive) return
+    await this.wakeLock.request()
   }
 
   private releaseWakeLock(): void {
-    const sentinel = this.wakeLock
-    this.wakeLock = null
-    try {
-      void sentinel?.release()
-    } catch {
-      // 已经释放或浏览器回收，无需处理
-    }
+    this.wakeLock.release()
   }
 
   /* ------------------------------------------------------------- 控制 */
@@ -601,10 +627,11 @@ export class Experience {
 
   /**
    * 按当前相机取一帧，连同题跋、日期与朱印合成 1800×1200 明信片。
-   * 返回可转为 data URL 的画布；三维场景不可用时返回 null。
+   * 明信片模块按需动态加载；返回可转为 data URL 的画布，三维场景不可用时返回 null。
    */
-  capturePostcard(coupletIndex = 0): HTMLCanvasElement | null {
+  async capturePostcard(coupletIndex = 0): Promise<HTMLCanvasElement | null> {
     try {
+      const { POSTCARD_SCENE, composePostcard } = await this.loadPostcardModule()
       this.postcardFrame = this.scene.captureFrame(POSTCARD_SCENE.width, POSTCARD_SCENE.height)
       return composePostcard(this.postcardFrame, coupletIndex, new Date())
     } catch (error) {
@@ -615,9 +642,10 @@ export class Experience {
   }
 
   /** 复用已取到的一帧，只更换题跋与日期 */
-  renderPostcard(coupletIndex: number): HTMLCanvasElement | null {
+  async renderPostcard(coupletIndex: number): Promise<HTMLCanvasElement | null> {
     if (!this.postcardFrame) return this.capturePostcard(coupletIndex)
     try {
+      const { composePostcard } = await this.loadPostcardModule()
       return composePostcard(this.postcardFrame, coupletIndex, new Date())
     } catch (error) {
       console.error('[ink-christmas] postcard compose failed', error)
@@ -666,9 +694,12 @@ export class Experience {
     window.removeEventListener('keydown', this.handleActivity)
     window.removeEventListener('wheel', this.handleActivity)
     window.removeEventListener('touchstart', this.handleActivity)
-    this.tracker.onFrame = null
-    this.tracker.onStatus = null
-    this.tracker.dispose()
+    if (this.tracker) {
+      this.tracker.onFrame = null
+      this.tracker.onStatus = null
+      this.tracker.dispose()
+      this.tracker = null
+    }
     this.scene.onStatus = null
     this.scene.onFatal = null
     this.scene.dispose()

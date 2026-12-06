@@ -1,0 +1,167 @@
+/* 控制区 */
+.controls {
+  position: absolute;
+  top: clamp(18px, 3vh, 32px);
+  right: clamp(18px, 2.4vw, 34px);
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: min(48vw, 500px);
+  animation: fade-in 1.4s 0.35s both;
+}
+
+.control-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(252, 249, 242, 0.64);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  padding: 7px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, background 0.25s, transform 0.25s;
+  white-space: nowrap;
+}
+
+.chip:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: rgba(33, 30, 25, 0.3);
+  background: rgba(255, 252, 246, 0.9);
+}
+
+.chip:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.chip.on {
+  color: var(--ink);
+  border-color: rgba(33, 30, 25, 0.42);
+  background: rgba(255, 252, 246, 0.96);
+}
+
+.chip.primary {
+  color: var(--cinnabar);
+  border-color: rgba(163, 59, 46, 0.38);
+  background: rgba(253, 248, 240, 0.8);
+}
+
+.chip.primary:hover:not(:disabled) {
+  color: #823025;
+  border-color: rgba(163, 59, 46, 0.6);
+  background: rgba(255, 250, 243, 0.96);
+}
+
+.chip:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.view-group {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(252, 249, 242, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.view-group .chip {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 7px 10px;
+}
+
+.view-group .chip + .chip {
+  border-left: 1px solid var(--line-soft);
+}
+
+.view-group .chip.on {
+  color: var(--paper-hi);
+  background: rgba(33, 30, 25, 0.86);
+}
+
+.view-group .chip:hover:not(:disabled):not(.on) {
+  background: rgba(255, 252, 246, 0.72);
+}
+
+/* 底部手势提示 */
+.hints {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(22px, 3vh, 30px);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0 auto;
+  padding: 8px 16px;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  pointer-events: none;
+  animation: fade-in 1.6s 0.7s both;
+}
+
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.hint-glyph {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(33, 30, 25, 0.18);
+  color: var(--ink-faint);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.hint b {
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.hint-more {
+  pointer-events: auto;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 2px;
+  background: transparent;
+  color: var(--ink-faint);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.hint-more:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink-faint);
+}
+

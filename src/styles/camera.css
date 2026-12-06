@@ -1,0 +1,300 @@
+/* 摄像头卡片 */
+.camera-card {
+  position: absolute;
+  right: clamp(16px, 2.4vw, 32px);
+  bottom: clamp(18px, 3vh, 32px);
+  z-index: 7;
+  width: 232px;
+  padding: 9px 9px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(250, 246, 238, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  animation: fade-in 1.4s 0.9s both;
+  transition: width 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+}
+
+.camera-card.has-error {
+  border-color: rgba(163, 59, 46, 0.34);
+}
+
+.camera-card.collapsed {
+  width: 136px;
+}
+
+.camera-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+}
+
+.camera-name {
+  color: var(--ink-soft);
+}
+
+.camera-state {
+  margin-left: auto;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgba(33, 30, 25, 0.2);
+}
+
+.live-dot.live {
+  background: var(--jade);
+  box-shadow: 0 0 0 3px rgba(101, 117, 98, 0.14);
+}
+
+.live-dot.requesting {
+  background: var(--gold);
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.live-dot.error {
+  background: var(--cinnabar);
+}
+
+.camera-card .frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ded6c6;
+  border: 1px solid var(--line-soft);
+}
+
+.camera-card video,
+.camera-card .landmarks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera-card video {
+  object-fit: contain;
+  transform: scaleX(-1);
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
+  opacity: 0.9;
+}
+
+.camera-card.collapsed .frame {
+  height: 30px;
+  aspect-ratio: auto;
+}
+
+.camera-card.collapsed .landmarks,
+.camera-card.collapsed .status,
+.camera-card.collapsed .gesture-badge,
+.camera-card.collapsed .action-flash {
+  display: none;
+}
+
+.camera-card.collapsed .mini button:first-child {
+  display: none;
+}
+
+.camera-card .fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  background: repeating-linear-gradient(45deg, rgba(33, 30, 25, 0.035) 0 6px, transparent 6px 12px);
+  padding: 8px;
+  line-height: 1.7;
+}
+
+.camera-card .fallback span {
+  opacity: 0.72;
+  font-size: 9.5px;
+}
+
+.gesture-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 7px;
+  border: 1px solid rgba(250, 246, 238, 0.5);
+  background: rgba(33, 30, 25, 0.7);
+  color: var(--paper-hi);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  border-radius: 1px;
+}
+
+/* 最近一次手势动作：散墨 / 凝形 / 龙卷风… */
+.action-flash {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border: 1px solid rgba(250, 246, 238, 0.35);
+  border-radius: 1px;
+  background: rgba(163, 59, 46, 0.82);
+  color: var(--paper-hi);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  pointer-events: none;
+  animation: action-flash 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.camera-card .status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+}
+
+.camera-card .status .row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.camera-card .status .row span:last-child {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 手势表盘：外圈是保持进度，中间是当前姿势字 */
+.gesture-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.gesture-dial {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+.gesture-dial svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.gesture-dial circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.gesture-dial .dial-track {
+  stroke: rgba(33, 30, 25, 0.12);
+}
+
+.gesture-dial .dial-ink {
+  stroke: var(--cinnabar);
+  stroke-linecap: round;
+  opacity: 0.86;
+  transition: stroke-dasharray 0.12s linear;
+}
+
+.gesture-dial:not(.live) .dial-ink {
+  stroke: var(--ink-faint);
+  opacity: 0.22;
+}
+
+.dial-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.gesture-meter-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gesture-meter-label {
+  color: var(--ink-soft);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.gesture-meter-action {
+  overflow: hidden;
+  color: var(--ink-faint);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.camera-error {
+  margin: 4px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(163, 59, 46, 0.22);
+  color: rgba(130, 48, 37, 0.82);
+  font-size: 9.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.camera-card .mini {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.camera-card .mini button {
+  flex: 1;
+  font-size: 10px;
+  padding: 4px 0;
+  border: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink-faint);
+  border-radius: 2px;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+
+.camera-card .mini button:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.camera-card .mini button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+

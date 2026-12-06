@@ -1,0 +1,62 @@
+/* 标题 */
+.masthead {
+  position: absolute;
+  top: clamp(22px, 4.2vh, 46px);
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  animation: fade-up 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.masthead .title {
+  margin: 0;
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  color: var(--ink);
+}
+
+.masthead .rule {
+  width: 72px;
+  height: 1px;
+  margin: 14px auto 12px;
+  background: linear-gradient(90deg, transparent, var(--ink-faint), transparent);
+}
+
+.masthead .subtitle {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.62em;
+  text-indent: 0.62em;
+  color: var(--ink-faint);
+}
+
+.masthead .poem {
+  margin-top: 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: var(--ink-soft);
+}
+
+/* 空闲墨戏提示：平时隐形，演示时轻轻呼吸，不抢画面 */
+.demo-note {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: var(--cinnabar);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.demo-note.on {
+  opacity: 0.72;
+  animation: pulse 3s ease-in-out infinite;
+}
+
