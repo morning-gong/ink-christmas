@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { attachLandscapeTargets } from './inkLandscape'
-import { isMobileDevice } from '../core/device'
+import { CameraRig } from './cameraRig'
+import { PARTICLE_BUDGET, pickInitialQuality, type Quality } from './quality'
 import {
   DECOR_FRAGMENT,
   DECOR_VERTEX,
@@ -21,7 +22,7 @@ import { buildGold, buildInkTree } from './tree'
 import { buildDecor, buildGifts } from './decor'
 import { createPaperTexture } from './paper'
 
-export type Quality = 'high' | 'mid' | 'low'
+export type { Quality } from './quality'
 
 /** 墨形：树、姜饼人挂饰、雪花雨。龙卷风不改变墨形，只是把树卷起来 */
 export type Form = 'tree' | 'ginger' | 'snow'
@@ -41,29 +42,6 @@ const FORM_VALUE: Record<Form, number> = { tree: 0, ginger: 1, snow: 2 }
 const TREE_HEIGHT = 3.2
 const TREE_RADIUS = 1.22
 
-const PARTICLE_BUDGET: Record<Quality, number> = {
-  // 散墨后每一颗粒子就是一笔，粒子数直接决定山水的分辨率：
-  // 1.3 万笔摊在整幅上，只剩拳头大的墨团，塔檐与桥拱都会糊掉。
-  high: 18000,
-  mid: 12000,
-  low: 7000,
-}
-
-const VIEWS = [
-  { theta: 0, phi: 1.32, radius: 8.4 }, // 正视图
-  { theta: Math.PI / 2, phi: 1.3, radius: 8.4 }, // 侧视图
-  { theta: 0.36, phi: 0.38, radius: 9.3 }, // 俯视图
-]
-
-interface CameraState {
-  theta: number
-  phi: number
-  radius: number
-  targetTheta: number
-  targetPhi: number
-  targetRadius: number
-}
-
 export class InkScene {
   readonly renderer: THREE.WebGLRenderer
 
@@ -72,14 +50,7 @@ export class InkScene {
   private readonly camera: THREE.PerspectiveCamera
   private readonly clock = new THREE.Clock()
   private readonly lookAt = new THREE.Vector3(0, 1.6, 0)
-  private readonly cameraState: CameraState = {
-    theta: 0.3,
-    phi: 1.32,
-    radius: 8.6,
-    targetTheta: 0.3,
-    targetPhi: 1.32,
-    targetRadius: 8.6,
-  }
+  private readonly cameraRig = new CameraRig()
 
   private tree: THREE.Points | null = null
   private gold: THREE.Points | null = null
@@ -162,7 +133,7 @@ export class InkScene {
     this.renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(this.renderer.domElement)
 
-    this.quality = this.pickInitialQuality()
+    this.quality = pickInitialQuality()
     if (this.quality === 'low') {
       this.pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25)
       this.renderer.setPixelRatio(this.pixelRatio)
@@ -174,18 +145,10 @@ export class InkScene {
     this.bindInput()
     this.bindResize()
     this.renderer.domElement.addEventListener('webglcontextlost', this.handleContextLost)
-    this.updateCamera(1)
+    this.cameraRig.update(1, this.camera, this.lookAt)
   }
 
   /* ---------------------------------------------------------------- 构建 */
-
-  private pickInitialQuality(): Quality {
-    const cores = navigator.hardwareConcurrency || 4
-    const mobile = isMobileDevice(navigator.userAgent, navigator.maxTouchPoints)
-    if (mobile || cores <= 4) return 'low'
-    if (cores <= 8) return 'mid'
-    return 'high'
-  }
 
   private buildEnvironment(): void {
     this.backgroundTexture = createPaperTexture(1024)
@@ -455,12 +418,7 @@ export class InkScene {
       const [a, b] = [...this.pointers.values()]
       const distance = Math.hypot(a.x - b.x, a.y - b.y)
       if (this.pinchDistance > 0) {
-        const ratio = distance / this.pinchDistance
-        this.cameraState.targetRadius = THREE.MathUtils.clamp(
-          this.cameraState.targetRadius / Math.max(0.85, Math.min(1.15, ratio)),
-          4.2,
-          12,
-        )
+        this.cameraRig.pinchBy(distance / this.pinchDistance)
       }
       this.pinchDistance = distance
       return
@@ -484,8 +442,7 @@ export class InkScene {
 
   private handleWheel = (event: WheelEvent): void => {
     event.preventDefault()
-    const factor = 1 + Math.sign(event.deltaY) * 0.08
-    this.cameraState.targetRadius = THREE.MathUtils.clamp(this.cameraState.targetRadius * factor, 4.2, 12)
+    this.cameraRig.wheelBy(event.deltaY)
   }
 
   private handleContextLost = (event: Event): void => {
@@ -536,37 +493,15 @@ export class InkScene {
   /* ---------------------------------------------------------------- 相机 */
 
   orbit(deltaTheta: number, deltaPhi: number): void {
-    this.cameraState.targetTheta += deltaTheta
-    this.cameraState.targetPhi = THREE.MathUtils.clamp(this.cameraState.targetPhi + deltaPhi, 0.22, 1.6)
+    this.cameraRig.orbit(deltaTheta, deltaPhi)
   }
 
   setView(index: number): void {
-    const view = VIEWS[index] ?? VIEWS[0]
-    this.cameraState.targetTheta = view.theta
-    this.cameraState.targetPhi = view.phi
-    this.cameraState.targetRadius = view.radius
+    this.cameraRig.setView(index)
   }
 
   resetCamera(): void {
-    this.cameraState.targetTheta = 0.3
-    this.cameraState.targetPhi = 1.32
-    this.cameraState.targetRadius = 8.6
-  }
-
-  private updateCamera(dt: number): void {
-    const k = 1 - Math.exp(-dt * 4.2)
-    this.cameraState.theta += (this.cameraState.targetTheta - this.cameraState.theta) * k
-    this.cameraState.phi += (this.cameraState.targetPhi - this.cameraState.phi) * k
-    this.cameraState.radius += (this.cameraState.targetRadius - this.cameraState.radius) * k
-
-    const { theta, phi, radius } = this.cameraState
-    const sinPhi = Math.sin(phi)
-    this.camera.position.set(
-      this.lookAt.x + radius * sinPhi * Math.sin(theta),
-      this.lookAt.y + radius * Math.cos(phi),
-      this.lookAt.z + radius * sinPhi * Math.cos(theta),
-    )
-    this.camera.lookAt(this.lookAt)
+    this.cameraRig.reset()
   }
 
   /* ---------------------------------------------------------------- 状态 */
@@ -621,12 +556,7 @@ export class InkScene {
 
   /** 捏合推拉：按比例缩放相机目标半径，范围与滚轮一致 */
   zoomBy(ratio: number): void {
-    if (!Number.isFinite(ratio) || ratio <= 0) return
-    this.cameraState.targetRadius = THREE.MathUtils.clamp(
-      this.cameraState.targetRadius * ratio,
-      4.2,
-      12,
-    )
+    this.cameraRig.zoomBy(ratio)
   }
 
   isTornado(): boolean {
@@ -824,11 +754,11 @@ export class InkScene {
     else if (!this.reducedMotion.matches) this.landscapeTime += Math.min(rawDt, 0.35)
     this.inkUniforms.uLandscapeTime.value = this.landscapeTime
     this.inkUniforms.uLandscapeView.value.set(
-      Math.sin(this.cameraState.theta) * 0.16,
-      Math.cos(this.cameraState.phi) * 0.11,
-      8.6 / this.cameraState.radius,
+      Math.sin(this.cameraRig.currentTheta) * 0.16,
+      Math.cos(this.cameraRig.currentPhi) * 0.11,
+      8.6 / this.cameraRig.currentRadius,
     )
-    this.updateCamera(dt)
+    this.cameraRig.update(dt, this.camera, this.lookAt)
     this.renderer.render(this.scene, this.camera)
 
     this.measure(rawDt)
@@ -935,4 +865,5 @@ export class InkScene {
   }
 }
 
-export { TREE_HEIGHT, TREE_RADIUS, VIEWS }
+export { TREE_HEIGHT, TREE_RADIUS }
+export { VIEWS } from './cameraRig'
