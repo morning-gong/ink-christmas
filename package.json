@@ -1,0 +1,46 @@
+{
+  "name": "ink-christmas",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "description": "墨境·圣诞 | INK CHRISTMAS — Three.js 水墨粒子圣诞树、MediaPipe 手势交互与可下载水墨明信片",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5183 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview --host 127.0.0.1 --port 5184 --strictPort",
+    "preview:lan": "node scripts/preview-lan.mjs",
+    "test:logic": "node scripts/logic-test.mjs",
+    "verify": "npm run build && node scripts/verify.mjs",
+    "verify:all": "npm run test:logic && npm run verify",
+    "assets:vision": "node scripts/sync-vision-assets.mjs",
+    "predev": "npm run assets:vision",
+    "prebuild": "npm run assets:vision"
+  },
+  "keywords": [
+    "three.js",
+    "mediapipe",
+    "ink-wash",
+    "christmas",
+    "vite",
+    "typescript"
+  ],
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.2.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "puppeteer-core": "^25.18.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.8"
+  }
+}
