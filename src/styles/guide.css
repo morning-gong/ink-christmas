@@ -1,0 +1,240 @@
+/* 手势 / 操作指南 */
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(33, 30, 25, 0.26);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: fade-in 0.25s ease both;
+}
+
+.guide {
+  width: min(820px, 100%);
+  max-height: min(88vh, 790px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--paper-hi);
+  box-shadow: 0 30px 80px -34px rgba(35, 28, 18, 0.65);
+  animation: guide-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.guide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 24px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-kicker {
+  margin-bottom: 5px;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: var(--cinnabar);
+}
+
+.guide-head h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.guide-close {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guide-close:hover {
+  border-color: var(--ink-faint);
+  color: var(--ink);
+}
+
+.guide-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.guide-section + .guide-section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.guide-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.guide-section h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.guide-section-head > span {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+}
+
+.gesture-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 26px;
+}
+
+.gesture-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gesture-glyph {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid rgba(163, 59, 46, 0.34);
+  color: var(--cinnabar);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.gesture-copy {
+  min-width: 0;
+}
+
+.gesture-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.gesture-name i {
+  font-style: normal;
+  color: var(--ink-faint);
+}
+
+.gesture-name b {
+  font-weight: 500;
+  color: var(--cinnabar);
+}
+
+.gesture-copy p {
+  margin: 4px 0 0;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+}
+
+.guide-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-left: 1px solid var(--line);
+  background: rgba(33, 30, 25, 0.025);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.75;
+  color: var(--ink-faint);
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 28px;
+  margin: 0;
+}
+
+.shortcut-list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted var(--line-soft);
+}
+
+.shortcut-list dt {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.shortcut-list dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  color: var(--ink-faint);
+  text-align: right;
+}
+
+kbd {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 4px;
+  margin-right: 2px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  background: rgba(255, 252, 246, 0.8);
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  color: var(--ink-soft);
+}
+
+.guide-section.privacy {
+  border-top: 1px solid var(--line-soft);
+}
+
+.guide-section.privacy p {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  line-height: 1.8;
+  color: var(--ink-faint);
+}
+
+.guide-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  background: rgba(33, 30, 25, 0.025);
+}
+
+.guide-foot span {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: var(--ink-faint);
+}
+
