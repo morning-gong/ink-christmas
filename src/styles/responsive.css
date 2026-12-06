@@ -1,0 +1,513 @@
+/* 宽屏：控制栏悬浮右上，避开标题 */
+@media (min-width: 1380px) {
+  .controls {
+    top: clamp(18px, 3vh, 32px);
+    right: clamp(18px, 2.4vw, 34px);
+    bottom: auto;
+    left: auto;
+    width: auto;
+    max-width: min(48vw, 500px);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    flex-wrap: wrap;
+    transform: none;
+    overflow: visible;
+    justify-content: flex-end;
+  }
+}
+
+/* 中屏与移动端：控制栏下沉为横向卷轴，避开标题与摄像头卡片 */
+@media (max-width: 1379px) {
+  .controls {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: 14px;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: rgba(250, 246, 238, 0.76);
+    box-shadow: 0 14px 36px -26px rgba(50, 40, 25, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateX(-50%);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hints {
+    bottom: 66px;
+  }
+
+  .camera-card {
+    bottom: 102px;
+  }
+
+  .seal {
+    bottom: 71px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .masthead .title {
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+
+  .chip {
+    font-size: 10.5px;
+    padding: 6px 9px;
+  }
+
+  .view-group .chip {
+    padding: 6px 9px;
+  }
+
+  .camera-card {
+    width: 190px;
+  }
+
+  .hints {
+    gap: 7px 12px;
+    font-size: 10.5px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .seal {
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+
+  .guide-body {
+    padding: 18px 20px;
+  }
+}
+
+@media (max-width: 820px) {
+  .masthead .title {
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+  }
+
+  .masthead .poem {
+    margin-top: 10px;
+  }
+
+  .camera-card {
+    right: 14px;
+    width: 170px;
+    bottom: 96px;
+  }
+
+  .hints {
+    bottom: 60px;
+  }
+
+  .seal {
+    bottom: 66px;
+  }
+
+  .toast {
+    top: calc(clamp(22px, 4.2vh, 46px) + 122px);
+  }
+
+  .fallback-note {
+    left: 14px;
+    bottom: 160px;
+    width: min(330px, calc(100vw - 28px));
+  }
+
+  .gesture-list {
+    grid-template-columns: 1fr;
+  }
+
+  .shortcut-list {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-head {
+    padding: 16px 18px 14px;
+  }
+
+  .guide-head h2 {
+    font-size: 21px;
+  }
+
+  .guide-body {
+    padding: 16px 18px;
+  }
+
+  .guide-foot {
+    padding: 10px 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .stage .grain {
+    opacity: 0.36;
+  }
+
+  .masthead {
+    top: 18px;
+  }
+
+  .masthead .title {
+    font-size: 25px;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+  }
+
+  .masthead .rule {
+    margin: 10px auto 8px;
+  }
+
+  .masthead .poem {
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-indent: 0.16em;
+  }
+
+  .controls {
+    bottom: 8px;
+    max-width: calc(100vw - 16px);
+    padding: 5px;
+  }
+
+  .chip {
+    font-size: 10px;
+    padding: 6px 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .view-group .chip {
+    padding: 6px 8px;
+  }
+
+  .camera-card {
+    right: 10px;
+    bottom: 94px;
+    width: 146px;
+    padding: 7px;
+  }
+
+  .camera-head {
+    font-size: 8.5px;
+    margin-bottom: 5px;
+  }
+
+  .camera-card .status {
+    gap: 3px;
+    margin-top: 6px;
+    font-size: 9px;
+  }
+
+  .camera-card .mini {
+    margin-top: 6px;
+  }
+
+  .gesture-meter {
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .gesture-dial {
+    width: 34px;
+    height: 34px;
+  }
+
+  .dial-glyph {
+    font-size: 12px;
+  }
+
+  .gesture-meter-label {
+    font-size: 10px;
+  }
+
+  .gesture-meter-action {
+    font-size: 8.5px;
+  }
+
+  .demo-note {
+    margin-top: 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+
+  .hints {
+    bottom: 55px;
+    max-width: calc(100vw - 20px);
+    padding: 4px 8px;
+    gap: 6px 10px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .hints .optional {
+    display: none;
+  }
+
+  .hint {
+    gap: 5px;
+  }
+
+  .hint-glyph {
+    width: 15px;
+    height: 15px;
+    font-size: 8.5px;
+  }
+
+  .hint-more {
+    font-size: 9px;
+  }
+
+  .seal {
+    display: none;
+  }
+
+  .fallback-note {
+    left: 12px;
+    right: 12px;
+    bottom: 156px;
+    width: auto;
+    padding: 16px;
+  }
+
+  .fallback-note h2 {
+    font-size: 18px;
+  }
+
+  .guide-backdrop {
+    padding: 10px;
+  }
+
+  .postcard-backdrop {
+    padding: 8px;
+  }
+
+  .postcard-panel {
+    max-height: 94vh;
+  }
+
+  .postcard-head {
+    padding: 13px 14px 11px;
+  }
+
+  .postcard-head h2 {
+    font-size: 20px;
+  }
+
+  .postcard-couplet {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .postcard-figure {
+    padding: 10px 10px 0;
+  }
+
+  .postcard-image {
+    max-height: 46vh;
+  }
+
+  .postcard-actions {
+    justify-content: stretch;
+    padding: 10px 12px 12px;
+  }
+
+  .postcard-actions .chip {
+    flex: 1 1 auto;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .guide {
+    max-height: 92vh;
+  }
+
+  .guide-head {
+    padding: 14px;
+  }
+
+  .guide-body {
+    padding: 14px;
+  }
+
+  .guide-section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .guide-foot {
+    padding: 10px 14px;
+  }
+
+  .toast {
+    top: auto;
+    bottom: 112px;
+    max-width: calc(100vw - 24px);
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 641px) {
+  .masthead .poem {
+    display: none;
+  }
+
+  .masthead {
+    top: 18px;
+  }
+
+  .hints {
+    display: none;
+  }
+
+  .camera-card {
+    bottom: 84px;
+  }
+
+  .seal {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes fallback-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drop {
+  0%,
+  100% {
+    transform: translateY(-6px) scale(0.7);
+    opacity: 0.35;
+    border-radius: 50%;
+  }
+  45% {
+    transform: translateY(6px) scale(1);
+    opacity: 0.95;
+    border-radius: 50% 50% 46% 54%;
+  }
+  60% {
+    transform: translateY(8px) scale(1.25);
+    opacity: 0.6;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes action-flash {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (pointer: coarse) {
+  .controls .camera-toggle {
+    min-height: 44px;
+    flex: 0 0 auto;
+  }
+}
+
+/* Leave the shoreline visible while the camera is off. Its toolbar control stays accessible. */
+.stage[data-morph-target="1"]:is([data-camera="idle"], [data-camera="off"]) .camera-card {
+  visibility: hidden;
+}
